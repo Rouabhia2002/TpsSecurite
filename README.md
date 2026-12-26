@@ -2,16 +2,18 @@
 
 Groupe 49 · Langage : **Python 3** (aucune dépendance à installer, bibliothèque standard uniquement).
 
-CryptoBox est un projet pédagogique développé progressivement au cours des séances de sécurité informatique. Il regroupe plusieurs algorithmes de chiffrement classique, de chiffrement asymétrique et de hachage.
+CryptoBox est un projet pédagogique développé progressivement au cours des séances de sécurité informatique. Il regroupe plusieurs algorithmes de chiffrement classique, de cryptanalyse, de chiffrement asymétrique et de hachage.
 
 ## Organisation du projet
 
 | Fichier | Rôle |
 |---|---|
 | `tp1.py` | César, substitution et transposition |
-| `tp2.py` | Chiffrement et déchiffrement de Vigenère |
+| `tp2.py` | Chiffrement, déchiffrement et cryptanalyse de Vigenère |
 | `menu.py` | Interface interactive des TP1 et TP2 |
 | `test_tp12.py` | Tests automatiques des TP1 et TP2 |
+| `main.py` | Interface et fonctionnalités du TP2 Vigenère |
+| `textes/` | Fichiers des challenges TP2 |
 | `rsa_jouet.py` | RSA jouet codé à la main |
 | `empreintes.py` | Empreintes SHA-256 avec hashlib |
 | `cryptobox.py` | Interface en ligne de commande du TP3 |
@@ -22,6 +24,7 @@ Python 3.8 ou plus récent. Depuis la racine du dépôt :
 
 ```bash
 python menu.py             # lancer les TP1 et TP2
+python main.py             # lancer l'outil de cryptanalyse Vigenère du TP2
 python test_tp12.py        # tests automatiques TP1 et TP2
 python rsa_jouet.py        # auto-tests RSA
 python empreintes.py       # auto-tests SHA-256
@@ -75,16 +78,25 @@ Résultat : ERQMRXU
 
 ---
 
-# TP2 — Chiffrement de Vigenère
+# TP2 — Chiffrement et cryptanalyse de Vigenère
 
-## Comment ça fonctionne
+## Présentation
 
-Vigenère utilise une clé répétée pour appliquer un décalage différent à chaque lettre du message.
+Cette partie consiste à développer un outil en Python permettant de chiffrer et déchiffrer des messages avec le chiffre de Vigenère, mais également de retrouver une clé à partir d'un texte chiffré.
+
+L'outil propose deux méthodes de cryptanalyse :
+
+- Attaque lorsque la longueur de la clé est connue.
+- Attaque bonus lorsque la longueur de la clé est inconnue.
+
+## Comment fonctionne l'algorithme ?
+
+Vigenère repose sur un décalage variable déterminé par les lettres d'une clé répétée.
 
 - Chiffrement : `Cᵢ = (Mᵢ + Kᵢ) mod 26`
 - Déchiffrement : `Mᵢ = (Cᵢ - Kᵢ) mod 26`
 
-La fonction `vigenere()` parcourt le message caractère par caractère et utilise un compteur pour déterminer la lettre courante de la clé. Le modulo permet de répéter automatiquement la clé.
+Le programme parcourt le message caractère par caractère et utilise la lettre correspondante de la clé. La clé avance uniquement lorsqu'une lettre est traitée.
 
 ## Conventions respectées
 
@@ -93,32 +105,97 @@ La fonction `vigenere()` parcourt le message caractère par caractère et utilis
 - Avancement de la clé uniquement sur les lettres.
 - Répétition automatique de la clé.
 
-## Tests et exemples d'exécution
+## Fonctionnalités développées
 
-| Message | Clé | Résultat |
-|---|---|---|
-| ATTAQUE A L'AUBE | CLE | CEXCBYG L P'CFFG |
-| LA CLE, 14H | TP | EP VAX, 14W |
+| Fonctionnalité | Description |
+|---|---|
+| Chiffrement | Chiffre un message avec une clé Vigenère. |
+| Déchiffrement | Retrouve le texte original à partir du texte chiffré et de la clé. |
+| Cryptanalyse à longueur connue | Recherche une clé lorsque sa longueur est fournie. |
+| Cryptanalyse à longueur inconnue | Teste plusieurs longueurs de clé, de 2 à 10. |
+| Diagnostic | Affiche des informations sur le texte et les fréquences des lettres. |
+| Tests | Vérifie le fonctionnement des différentes fonctionnalités. |
 
-```text
-Choix > 4
-Chiffrer (C) ou déchiffrer (D) > C
-Message > LA CLE, 14H
-Clé > TP
-Résultat : EP VAX, 14W
-```
+## Cryptanalyse de Vigenère
 
-## Résultat du sujet (groupe 49)
+### 1. Longueur de clé connue
 
-| Question | Résultat |
+Lorsque la longueur de la clé est fournie, le programme :
+
+1. Sépare le texte chiffré en colonnes selon la longueur de la clé.
+2. Analyse les fréquences des lettres de chaque colonne.
+3. Estime les décalages correspondants.
+4. Reconstruit une clé candidate.
+5. Déchiffre le message.
+
+### 2. Longueur de clé inconnue — Bonus
+
+Lorsque la longueur de la clé n'est pas connue, le programme teste automatiquement les longueurs comprises entre 2 et 10.
+
+Pour chaque longueur, il :
+
+- Effectue une analyse fréquentielle.
+- Propose une clé candidate.
+- Déchiffre le texte.
+- Affiche un extrait du résultat afin de comparer les différentes possibilités.
+
+La bonne longueur est identifiée en examinant la cohérence du texte français obtenu.
+
+**Résultat du bonus :**
+
+- Longueur de la clé : 8
+- Clé retrouvée : `OGJLNIEP`
+
+## Résultats des challenges — Groupe 49
+
+| Challenge | Résultat |
 |---|---|
 | Challenge 1 — Vigenère | `PBXDTGXI` |
+| Challenge 2 — Vigenère | `GSILPQUXGS` |
+| Bonus — Longueur inconnue | `OGJLNIEP` (longueur 8) |
+
+## Lancement du programme
+
+Depuis le dossier du projet :
+
+```bash
+python tp2.py
+```
+
+Le programme affiche un menu interactif permettant de choisir entre les différentes fonctionnalités :
+
+```text
+1. Chiffrer un message
+2. Dechiffrer un message
+3. Casser Vigenere (longueur connue)
+4. Bonus (longueur inconnue)
+5. Executer les tests
+6. Diagnostiquer un fichier
+7. Quitter
+```
+
+Pour résoudre le bonus, choisir l'option 4 puis fournir le chemin du fichier contenant le texte chiffré, par exemple :
+
+```text
+textes/bonus.txt
+```
+
+## Organisation des fichiers TP2
+
+| Fichier | Rôle |
+|---|---|
+| `TP2.py` | Implémentation des algorithmes et menu interactif. |
+| `textes/challenge1.txt` | Texte chiffré du challenge 1. |
+| `textes/challenge2.txt` | Texte chiffré du challenge 2. |
+| `textes/bonus.txt` | Texte chiffré du challenge bonus. |
 
 ## Tests automatiques des TP1 et TP2
 
 ```bash
 python test_tp12.py
 ```
+
+Exemple de sortie :
 
 ```text
 test_accents ... ok
